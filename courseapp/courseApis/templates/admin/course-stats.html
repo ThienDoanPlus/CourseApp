@@ -1,0 +1,54 @@
+{% extends 'admin/base_site.html' %}
+
+{% block content %}
+<h1>THỐNG KÊ THÔNG TIN CÁC KHÓA HỌC</h1>
+<h2>Số lượng khóa học đang hoạt động: {{ course_count }}</h2>
+
+<ul>
+    {% for c in course_stats %}
+    <li><strong>{{ c.subject }}</strong> có {{ c.lesson_count }} bài học</li>
+    {% endfor %}
+</ul>
+
+<div style="width: 70%; max-width: 700px; margin-top: 24px;">
+    <canvas id="courseChart"></canvas>
+</div>
+
+{{ course_stats|json_script:"course-stats-data" }}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const statsData = JSON.parse(document.getElementById('course-stats-data').textContent);
+    const labels = statsData.map(item => item.subject);
+    const values = statsData.map(item => item.lesson_count);
+
+    const ctx = document.getElementById('courseChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar', 
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Số lượng bài học',
+                data: values,
+                backgroundColor: [
+                    'rgba(54, 162, 235, 0.6)',
+                    'rgba(255, 99, 132, 0.6)',
+                    'rgba(255, 206, 86, 0.6)',
+                    'rgba(75, 192, 192, 0.6)',
+                    'rgba(153, 102, 255, 0.6)',
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { stepSize: 1 }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
